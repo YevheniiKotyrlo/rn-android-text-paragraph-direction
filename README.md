@@ -20,3 +20,9 @@ By hand, on an Android device:
 3. Rows 1 to 3 put the red, first value on the left, at the right edge: rows 1 and 2 read `Anna – Bob`, left to right on screen. Row 4 puts it on the right: `Bob – Anna`.
 
 Scripted: `./reproduce.sh`, with one Android device attached, builds and installs the app, clears its data, starts it until it logs `isRTL: true`, takes a screenshot and reads, inside each row's bounds, the mean x of its red and its blue pixels. It exits 1 while one of rows 1 to 3 puts its red value left of its blue one, 0 once none does, and 2 when a step fails or row 4 does not put red on the right. The screenshot lands in `screenshots/`. `node --test verdict.test.mjs` runs the verdict over made-up readings.
+
+## Seen
+
+On an Android 16 (API 36) emulator, `I18nManager.isRTL` true:
+
+<img src="images/android-16-emulator.png" width="400">
