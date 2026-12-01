@@ -1,79 +1,22 @@
-# rn-android-text-paragraph-direction
+# Android: a Text in a right-to-left layout gets a left-to-right paragraph when every strong character is inside an isolate
 
 ![Build](https://github.com/YevheniiKotyrlo/rn-android-text-paragraph-direction/workflows/Pre%20Merge%20Checks/badge.svg)
 
-This is your new React Native Reproducer project.
+React Native 0.90.0-nightly-20261201-13d48c3d8, from the [React Native reproducer template](https://github.com/react-native-community/reproducer-react-native). `App.tsx` calls `I18nManager.allowRTL(true)` and `I18nManager.forceRTL(true)`, which take effect from the app's next start, and renders four `Text`s, each `<FSI>first<PDI> – <FSI>second<PDI>` with the first value red and the second blue (FSI is U+2068 FIRST STRONG ISOLATE, PDI U+2069 POP DIRECTIONAL ISOLATE, as `Intl.MessageFormat` and ICU wrap a placeholder's value):
 
-# Reproducer TODO list
+1. `isolated names`: `Anna`, `Bob`;
+2. `isolated names, writingDirection rtl`: the same, with `writingDirection: 'rtl'`;
+3. `isolated Arabic dates`: `١١ يناير`, `١٧ يناير ٢٠٢٥`;
+4. `control: RLM, then isolated names`: the first row behind a U+200F RIGHT-TO-LEFT MARK.
 
-- [x] 1. Create a new reproducer project.
-- [ ] 2. Git clone your repository locally.
-- [ ] 3. Edit the project to reproduce the failure you're seeing.
-- [ ] 4. Push your changes, so that Github Actions can run the CI.
-- [ ] 5. Make sure the repository is public and share the link with the issue you reported.
+In a right-to-left paragraph the first value is on the right: `Bob – Anna`, left to right on screen.
 
-# How to use this Reproducer
+## Steps
 
-This project has been created with `npx @react-native-community/cli init` and is a vanilla React Native app.
+By hand, on an Android device:
 
-> [!IMPORTANT]  
-> Make sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/set-up-your-environment) so that you have a working environment locally.
+1. Build and install the release APK: `cd ReproducerApp/android && ./gradlew assembleRelease && adb install -r app/build/outputs/apk/release/app-release.apk`.
+2. Open the app, close it and open it again, so that `forceRTL` applies: the first line reads `I18nManager.isRTL: true`.
+3. Rows 1 to 3 put the red, first value on the left, at the right edge: rows 1 and 2 read `Anna – Bob`, left to right on screen. Row 4 puts it on the right: `Bob – Anna`.
 
-## Step 1: Start the Metro Server
-
-First, you will need to start **Metro**, the JavaScript _bundler_ that ships _with_ React Native.
-
-To start Metro, run the following command from the _root_ of your React Native project:
-
-```bash
-# using npm
-npm start
-
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Start your Application
-
-Let Metro Bundler run in its _own_ terminal. Open a _new_ terminal from the _root_ of your React Native project. Run the following command to start your _Android_ or _iOS_ app:
-
-### For Android
-
-```bash
-# using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### For iOS
-
-First, make sure you install dependencies with:
-
-```bash
-cd ios && bundle install && bundle exec pod install
-```
-
-Then you can run the iOS app with:
-
-```bash
-# using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up _correctly_, you should see your new app running in your _Android Emulator_ or _iOS Simulator_ shortly provided you have set up your emulator/simulator correctly.
-
-This is one way to run your app — you can also run it directly from within Android Studio and Xcode respectively.
-
-## Step 3: Modifying your App
-
-Now that you have successfully run the app, let's modify it.
-
-1. Open `App.tsx` in your text editor of choice and edit some lines.
-2. For **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Developer Menu** (<kbd>Ctrl</kbd> + <kbd>M</kbd> (on Window and Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (on macOS)) to see your changes!
-
-   For **iOS**: Hit <kbd>Cmd ⌘</kbd> + <kbd>R</kbd> in your iOS Simulator to reload the app and see your changes!
+Scripted: `./reproduce.sh`, with one Android device attached, builds and installs the app, clears its data, starts it until it logs `isRTL: true`, takes a screenshot and reads, inside each row's bounds, the mean x of its red and its blue pixels. It exits 1 while one of rows 1 to 3 puts its red value left of its blue one, 0 once none does, and 2 when a step fails or row 4 does not put red on the right. The screenshot lands in `screenshots/`. `node --test verdict.test.mjs` runs the verdict over made-up readings.
