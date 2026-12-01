@@ -15,7 +15,7 @@ In a right-to-left paragraph the first value is on the right: `Bob – Anna`, le
 
 By hand, on an Android device:
 
-1. Build and install the release APK: `cd ReproducerApp/android && ./gradlew assembleRelease && adb install -r app/build/outputs/apk/release/app-release.apk`.
+1. Install the dependencies, then build and install the release APK: `cd ReproducerApp && yarn install && cd android && ./gradlew assembleRelease && adb install -r app/build/outputs/apk/release/app-release.apk`.
 2. Open the app, close it and open it again, so that `forceRTL` applies: the first line reads `I18nManager.isRTL: true`.
 3. Rows 1 to 3 put the red, first value on the left, at the right edge: rows 1 and 2 read `Anna – Bob`, left to right on screen. Row 4 puts it on the right: `Bob – Anna`.
 
